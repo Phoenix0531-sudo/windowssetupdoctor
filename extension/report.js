@@ -60,6 +60,17 @@ function parseReport(text) {
     truncated: (report.findings?.length ?? 0) > findings.length};
 }
 
+// Only include normalized severity labels and scanner codes. Even a title can contain project text.
+function redactedText(report) {
+  const lines = ['Windows Setup Doctor (redacted)'];
+  if (!report.findings.length) lines.push('No issues found by the current checks.');
+  for (const {severity, code} of report.findings) {
+    lines.push(SEVERITY[severity] + ': ' + (/^[A-Z][A-Z0-9_]*$/.test(code) ? code : 'Unknown finding'));
+  }
+  if (report.truncated) lines.push('Only the first 200 findings are shown.');
+  return lines.join('\n');
+}
+
 function plainText(report, scope) {
   const lines = ['Windows Setup Doctor', 'Folder: ' + scope.folder, 'PATH inspected: VS Code extension host',
     'VS Code Python selection: ' + scope.pythonSource, ''];
@@ -134,4 +145,4 @@ function reportHtml(report, scope) {
     '<footer>Nothing was changed or sent. Run the standalone CLI in PowerShell to inspect that shell’s PATH.</footer></main></body></html>';
 }
 
-module.exports = {parseReport, reportHtml, plainText, safeText};
+module.exports = {parseReport, reportHtml, plainText, redactedText, safeText};

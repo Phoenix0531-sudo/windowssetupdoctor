@@ -90,6 +90,52 @@ test('the registered scan command sends literal arguments and renders the native
   assert.equal(mock.output.visible, true);
 });
 
+test('Copy Report copies only severity and code from the visible report and forgets it on close', async () => {
+  const mock = fakeVSCode();
+  const writes = [];
+  mock.editor.env.clipboard = {writeText: async text => writes.push(text)};
+  let raw = fixture;
+  const {scan} = setup(mock.editor, context(), {platform: 'win32', exists: () => true, run: async () => raw});
+  const id = 'windowsSetupDoctor.copyReport';
+  const copy = mock.commands.get(id);
+  await copy();
+  assert.equal(writes.length, 0);
+  await scan();
+  const panel = mock.webviews[0];
+  const {commands, menus} = require('../package.json').contributes;
+  assert.equal(commands.find(c => c.command === id)?.icon, '$(copy)');
+  for (const menu of ['editor/title', 'commandPalette']) {
+    assert.ok(menus[menu].some(item => item.command === id && item.when === "activeWebviewPanelId == '" + panel.id + "'"));
+  }
+  assert.equal(panel.options.enableScripts, false);
+  assert.equal(panel.options.enableCommandUris, false);
+  await copy();
+  assert.equal(writes[0], 'Windows Setup Doctor (redacted)\nWarning: PYTHON_MISMATCH');
+  assert.match(mock.messages.at(-1).text, /review.*before sharing/i);
+  assert.ok(mock.output.text.includes(folderPath));
+  raw = JSON.stringify({schemaVersion: 1, findings: []});
+  await mock.commands.get('windowsSetupDoctor.rescan')();
+  await copy();
+  assert.match(writes[1], /No issues/);
+  panel.dispose();
+  await copy();
+  assert.equal(writes.length, 2);
+});
+
+test('Copy Report omits malformed codes and never echoes a clipboard error', async () => {
+  const mock = fakeVSCode();
+  let copied;
+  mock.editor.env.clipboard = {writeText: async text => { copied = text; throw new Error(folderPath); }};
+  const raw = JSON.parse(fixture);
+  raw.findings[0].code = folderPath;
+  const {scan} = setup(mock.editor, context(), {platform: 'win32', exists: () => true, run: async () => JSON.stringify(raw)});
+  await scan();
+  await mock.commands.get('windowsSetupDoctor.copyReport')();
+  assert.equal(copied, 'Windows Setup Doctor (redacted)\nWarning: Unknown finding');
+  assert.equal(mock.messages.at(-1).type, 'error');
+  assert.ok(!mock.messages.at(-1).text.includes(folderPath));
+});
+
 test('the report title rescan keeps the last successful folder in a multi-root workspace', async () => {
   const mock = fakeVSCode();
   const folders = [];

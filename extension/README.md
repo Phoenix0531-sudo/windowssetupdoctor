@@ -6,6 +6,8 @@ Open a local folder on Windows and run **Windows Setup Doctor: Scan Setup** from
 
 After making a change, select **Rescan** in the report tab's title bar to check the same folder again. To switch folders, run **Scan Setup**.
 
+To share a summary, select **Copy Report** in the report tab's title bar. The copy lists finding codes and severities. It leaves out paths, project settings, tool details and free text. Review it before sharing. The diagnostic log still contains local details.
+
 The scan looks at the VS Code extension host environment, which can differ from the environment of an already-open PowerShell terminal. Run the standalone command in that terminal if you want to check its PATH. If the Microsoft Python extension is active and reports a local selection, the report also compares that selection. Otherwise the editor selection is explicitly marked unconfirmed.
 
 - Diagnostic files are read locally; the extension has no telemetry or network client.

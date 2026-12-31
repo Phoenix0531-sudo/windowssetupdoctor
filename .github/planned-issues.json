@@ -1,0 +1,530 @@
+[
+  {
+    "title": "Recognize Bun in packageManager",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "javascript",
+      "bun",
+      "windows"
+    ],
+    "body": "A `package.json` with `\"packageManager\": \"bun@1.2.0\"` gives no hint about Bun at all. The field is ignored without a word, and the report talks about npm.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] Bun is looked for on PATH\n- [ ] The report shows the declared package manager\n- [ ] An unknown name is mentioned instead of ignored\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Tell the user when a new terminal is needed",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "windows",
+      "powershell",
+      "go",
+      "diagnostics"
+    ],
+    "body": "After an installation, open terminals still use the old PATH. The registry already has the new one.\n\n**Where to look**\n\n- `internal/doctor/version_windows.go`\n- `internal/doctor/doctor.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] The PATH of the process is compared with the saved one\n- [ ] New folders lead to the advice to open a new terminal\n- [ ] The registry is only read, and the README says so\n- [ ] Tests use made-up values\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Save the report as a web page",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "cli",
+      "html",
+      "windows",
+      "go"
+    ],
+    "body": "Support teams want a report that is easy to read and to attach to a ticket. There are only plain text and JSON.\n\n**Where to look**\n\n- `cmd/windows-setup-doctor/main.go`\n- `docs/findings.md`\n- `README.md`\n\n**Done when**\n\n- [ ] `--format html` writes one file without scripts and without a connection\n- [ ] Text from the project is escaped\n- [ ] `--redact` works\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Understand lts names in .nvmrc",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "nodejs",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "`lts/*` and `lts/jod` are very common in `.nvmrc`. The report says only that the pin was not resolved.\n\n**Where to look**\n\n- `internal/doctor/node.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] Known names are translated with a small table inside the program\n- [ ] The table has a date, and the finding says that it can be old\n- [ ] `lts/*` is explained in words\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check npm folders that need an administrator",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "nodejs",
+      "npm",
+      "windows",
+      "go"
+    ],
+    "body": "Global packages are saved in a folder that may be missing on PATH. The command is then not found, although the installation was successful.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `docs/findings.md`\n- `internal/doctor/doctor_test.go`\n\n**Done when**\n\n- [ ] The usual folder for global packages is checked\n- [ ] The setting `prefix` in `.npmrc` is respected\n- [ ] Tokens in `.npmrc` are never read into the report\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check all projects in a folder",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "cli",
+      "monorepo",
+      "windows",
+      "go"
+    ],
+    "body": "A repository with a Python service and two Node apps has to be scanned three times.\n\n**Where to look**\n\n- `cmd/windows-setup-doctor/main.go`\n- `internal/doctor/doctor.go`\n- `README.md`\n\n**Done when**\n\n- [ ] One scan can cover several folders\n- [ ] The findings name the folder\n- [ ] Folders such as `node_modules` are skipped, and there is a limit\n- [ ] The form of the JSON report is explained\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find conflicts between Git Bash and Windows tools",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "git",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "In Git Bash, `/usr/bin` holds programs such as `find`, `sort` and `link` that hide the ones of Windows. `link.exe` breaks the build of native packages.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] The case with `link.exe` is recognized\n- [ ] The text explains it in simple words\n- [ ] PATH without Git Bash gives no finding\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add a dark mode to the desktop app",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "desktop",
+      "ux",
+      "windows",
+      "go"
+    ],
+    "body": "Windows and VS Code are dark on many PCs of developers. The app opens as a bright white window.\n\n**Where to look**\n\n- `desktop/ui_windows.go`\n- `desktop/README.md`\n\n**Done when**\n\n- [ ] The app follows the setting of Windows\n- [ ] All texts have enough contrast\n- [ ] The high contrast mode still works\n- [ ] Pictures of both modes are in the pull request\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Read the Python version from a uv project",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "python",
+      "uv",
+      "windows",
+      "go"
+    ],
+    "body": "uv installs its own Python versions, which are not on PATH. The report then says that Python was not found, although the project works with `uv run`.\n\n**Where to look**\n\n- `internal/doctor/python.go`\n- `internal/doctor/python_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] A project with `uv.lock` is recognized\n- [ ] The finding explains how uv chooses Python\n- [ ] Nothing is run\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find 32-bit Python",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "python",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "Large packages such as NumPy no longer offer files for 32-bit Python. pip then tries to build them and fails with a long error.\n\n**Where to look**\n\n- `internal/doctor/version_windows.go`\n- `internal/doctor/python.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] A 32-bit Python is recognized without running it\n- [ ] The finding explains the usual message of pip\n- [ ] 64-bit Python gives no finding\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Compare two reports",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "cli",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "\"It works on my PC\" is the start of a long search. Two reports from two computers would show the difference.\n\n**Where to look**\n\n- `cmd/windows-setup-doctor/main.go`\n- `internal/doctor/doctor.go`\n- `README.md`\n\n**Done when**\n\n- [ ] One command compares two JSON files\n- [ ] Tools, versions and findings that differ are listed\n- [ ] Redacted reports work as far as possible\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check for the .NET version in global.json",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "dotnet",
+      "cli",
+      "windows",
+      "go"
+    ],
+    "body": "`global.json` can ask for an exact version of the .NET SDK. If it is missing, the message of `dotnet` is hard to understand.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] The installed versions are found by their folders\n- [ ] The rule `rollForward` is respected or explained\n- [ ] `dotnet` is never run\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Scan again when a project file changes",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "vscode",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "After changing `.nvmrc` or `package.json`, the report is old, but it looks current.\n\n**Where to look**\n\n- `extension/extension.js`\n- `extension/package.json`\n- `extension/test/extension.test.js`\n\n**Done when**\n\n- [ ] The report says that a file has changed, and offers a new scan\n- [ ] Only the files that the scanner reads are watched\n- [ ] No scan starts in a folder that is not trusted\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Read devEngines from package.json",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "javascript",
+      "nodejs",
+      "windows",
+      "go"
+    ],
+    "body": "npm supports the newer field `devEngines`, which names the runtime and the package manager for developers. A project that needs Node 30 there gets no warning.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/node.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] The runtime and its version are compared with the found Node\n- [ ] A list of several runtimes is handled\n- [ ] A conflict with `engines.node` is reported\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check for long path support",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "windows",
+      "go",
+      "diagnostics",
+      "developer-tools"
+    ],
+    "body": "Paths with more than 260 characters still cause errors in deep `node_modules` folders, unless a setting of Windows is on.\n\n**Where to look**\n\n- `internal/doctor/version_windows.go`\n- `internal/doctor/doctor.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] The setting is read and shown when a project is at risk\n- [ ] The text explains how to turn it on, and that it needs an administrator\n- [ ] The setting is never changed\n- [ ] Tests cover both states\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Write the report as Markdown",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "cli",
+      "windows",
+      "go"
+    ],
+    "body": "Most bug reports are written on GitHub. A Markdown list would look good there.\n\n**Where to look**\n\n- `cmd/windows-setup-doctor/main.go`\n- `cmd/windows-setup-doctor/main_test.go`\n- `README.md`\n\n**Done when**\n\n- [ ] `--format markdown` prints findings and tools\n- [ ] Signs that would break the page are escaped\n- [ ] It works together with `--redact`\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Support test versions in engines.node",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "nodejs",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "A range such as `^22.0.0-rc.1` is outside the supported checks, and the user has to compare by hand.\n\n**Where to look**\n\n- `internal/doctor/node.go`\n- `internal/doctor/node_fuzz_test.go`\n\n**Done when**\n\n- [ ] Versions with a part such as `-rc.1` are compared like npm does it\n- [ ] A normal version is never wrongly refused\n- [ ] The tests with random input still pass\n- [ ] The rules are explained in a comment\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Recognize fnm and nvm for Windows",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "nodejs",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "Both tools change PATH in their own way. The report shows several versions of Node, but not which tool manages them.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] Both tools are recognized by their folders\n- [ ] The advice names the right command for a pinned version\n- [ ] Their commands are never run\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Translate the report",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "i18n",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "Beginners need this tool the most, and many of them do not read English well.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `docs/findings.md`\n- `extension/report.js`\n\n**Done when**\n\n- [ ] The texts are in one place, separate from the checks\n- [ ] The codes stay the same in each language\n- [ ] One second language is complete\n- [ ] A test notices a missing text\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Report folders that appear twice on PATH",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "The scanner removes repeated folders and says nothing about them. PATH has a limited length, and repeated entries are the easiest ones to remove.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] The number of repeated entries is shown as a note\n- [ ] The names are left out of a redacted report\n- [ ] Different spellings of one folder count as the same\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Drop a folder on the desktop app",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "desktop",
+      "ux",
+      "windows"
+    ],
+    "body": "The project folder has to be chosen in a dialog each time.\n\n**Where to look**\n\n- `desktop/ui_windows.go`\n- `desktop/README.md`\n\n**Done when**\n\n- [ ] A folder can be dropped into the window\n- [ ] A file is refused with a clear message\n- [ ] The app also accepts a folder as an argument, for **Open with**\n- [ ] It was tried on Windows 10 or 11\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Read the Python version from a Pipfile",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "python",
+      "windows",
+      "go"
+    ],
+    "body": "Pipenv projects name the version in `Pipfile` as `python_version` or `python_full_version`.\n\n**Where to look**\n\n- `internal/doctor/python.go`\n- `internal/doctor/python_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] Both are compared with the found Python\n- [ ] A broken file does not stop the scan\n- [ ] The finding names the file\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check that a virtual environment still works",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "python",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "A `.venv` stops working when the Python it was made with is removed or updated. `pyvenv.cfg` names this Python in the line `home`.\n\n**Where to look**\n\n- `internal/doctor/python.go`\n- `internal/doctor/python_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] A folder that no longer exists is reported\n- [ ] The version in the file is compared with the found one\n- [ ] The advice is to create the environment again\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Explain one finding in the terminal",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "cli",
+      "windows",
+      "go"
+    ],
+    "body": "Each finding has a code and a page that explains it. In the terminal, you have to search for that page.\n\n**Where to look**\n\n- `cmd/windows-setup-doctor/main.go`\n- `docs/findings.md`\n- `cmd/windows-setup-doctor/main_test.go`\n\n**Done when**\n\n- [ ] `explain CODE` prints the text without the internet\n- [ ] The text comes from one place, so that both stay equal\n- [ ] An unknown code suggests a similar one\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check for Rust and its build tools",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "rust",
+      "cli",
+      "windows",
+      "go"
+    ],
+    "body": "New Rust users on Windows often miss the C++ build tools. The error appears only at the end of the first build.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] `cargo.exe` and `rustc.exe` are looked for\n- [ ] A `rust-toolchain.toml` is read\n- [ ] A missing linker is explained with a safe next step\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Open the file that causes a finding",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "vscode",
+      "ux",
+      "windows",
+      "go"
+    ],
+    "body": "The report names `package.json` or `.nvmrc`, but the user has to open the file by hand.\n\n**Where to look**\n\n- `extension/report.js`\n- `extension/extension.js`\n- `extension/test/extension.test.js`\n\n**Done when**\n\n- [ ] Findings about a project file have a link or command to open it\n- [ ] Only files inside the scanned folder can be opened\n- [ ] The strict security rules of the page stay\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check the versions of pnpm and Yarn in engines",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "javascript",
+      "nodejs",
+      "windows"
+    ],
+    "body": "`engines.pnpm` and `engines.yarn` are common in larger projects. Only `node` and `npm` are read.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `schemas/report-v1.schema.json`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] Both fields are shown in the report\n- [ ] As for npm, the report says that the version was not checked by running it\n- [ ] A project that needs pnpm gets a finding if it is not on PATH\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Warn about projects inside OneDrive",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "A project in a synchronized folder gets locked files and slow installations. Many Windows PCs move **Documents** to OneDrive by default.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] A project in OneDrive is recognized by the known environment variables\n- [ ] It is a note, with a suggestion for another folder\n- [ ] Other folders with a similar name do not match\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Save the report directly to a file",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "cli",
+      "powershell",
+      "windows"
+    ],
+    "body": "In Windows PowerShell 5.1, `scan --format json > report.json` writes a file in UTF-16, which many programs cannot read.\n\n**Where to look**\n\n- `cmd/windows-setup-doctor/main.go`\n- `cmd/windows-setup-doctor/main_test.go`\n- `README.md`\n\n**Done when**\n\n- [ ] An option writes the report to a file in UTF-8\n- [ ] An existing file is not replaced without another option\n- [ ] The README explains the problem\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check the Go version of a project",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "go",
+      "cli",
+      "windows",
+      "diagnostics"
+    ],
+    "body": "The scanner knows Python and Node. A project with a `go.mod` gets no check at all.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] `go.exe` is looked for on PATH, with its file version if there is one\n- [ ] The version in `go.mod` is compared\n- [ ] Automatic downloads of newer versions by Go are explained\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check the settings of VS Code for the terminal",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "vscode",
+      "powershell",
+      "windows",
+      "go"
+    ],
+    "body": "VS Code can change PATH for its terminal through its own settings. The extension looks at the PATH of the editor, so both can differ.\n\n**Where to look**\n\n- `extension/extension.js`\n- `extension/test/extension.test.js`\n- `extension/README.md`\n\n**Done when**\n\n- [ ] The settings for the Windows terminal are read\n- [ ] A changed PATH is mentioned in the report, without its value\n- [ ] Settings from the opened project are named as such\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Use the scanner when a PC is set up",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "no code",
+      "windows",
+      "go"
+    ],
+    "body": "Schools and companies install many PCs. They could use this tool to check the result, but there is no guide.\n\n**Where to look**\n\n- `README.md`\n- `docs/distribution.md`\n\n**Done when**\n\n- [ ] An example checks a PC and saves a redacted report\n- [ ] It explains the exit codes\n- [ ] It says what the tool does not check\n- [ ] The commands were tried in PowerShell 5.1 and 7\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Warn when PATH is close to its limit",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "windows",
+      "go",
+      "diagnostics"
+    ],
+    "body": "Some old programs cut PATH after 2,047 characters, and `setx` cuts it after 1,024. Tools then disappear without an error.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] The length is shown as a note above a sensible limit\n- [ ] The text explains both limits and has a link to the source\n- [ ] The value of PATH is not shown\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Remember the last folders in the desktop app",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "desktop",
+      "ux",
+      "windows",
+      "go"
+    ],
+    "body": "People check the same two or three projects again and again.\n\n**Where to look**\n\n- `desktop/ui_windows.go`\n- `desktop/README.md`\n\n**Done when**\n\n- [ ] The last folders can be chosen from a list\n- [ ] The list is stored only on this PC and can be cleared\n- [ ] Folders that no longer exist are handled\n- [ ] The README says where it is stored\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Accept several versions in .python-version",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "python",
+      "windows",
+      "go"
+    ],
+    "body": "pyenv allows several versions, one on each line. The scanner then only says that the pin could not be verified, also if the first version fits.\n\n**Where to look**\n\n- `internal/doctor/python.go`\n- `internal/doctor/python_test.go`\n\n**Done when**\n\n- [ ] The first version is compared, as pyenv does\n- [ ] Comments and empty lines are ignored\n- [ ] The finding shows which line was used\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find a virtual environment that was moved",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "python",
+      "windows",
+      "go"
+    ],
+    "body": "If a project folder is renamed or copied, the scripts in `.venv` still point to the old place. `pip` then changes the wrong environment.\n\n**Where to look**\n\n- `internal/doctor/python.go`\n- `internal/doctor/python_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] The old path in the environment is compared with the current one\n- [ ] The finding explains why it must be created again\n- [ ] Environments that can be moved are not reported\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Use colors in the terminal report",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "cli",
+      "ux",
+      "windows"
+    ],
+    "body": "Warnings and notes look the same in PowerShell.\n\n**Where to look**\n\n- `cmd/windows-setup-doctor/main.go`\n- `cmd/windows-setup-doctor/main_test.go`\n\n**Done when**\n\n- [ ] Colors are used only in a terminal that supports them\n- [ ] `NO_COLOR` turns them off\n- [ ] The words `WARNING` and `INFO` stay\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check that Git is on PATH",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "git",
+      "windows",
+      "go"
+    ],
+    "body": "npm and pip need Git for some packages. If it is missing, the error does not name it clearly.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] A package that comes from Git is recognized in the project files\n- [ ] Only then a missing `git.exe` is reported\n- [ ] The finding explains the next step\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Filter findings in the VS Code report",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "vscode",
+      "ux",
+      "windows"
+    ],
+    "body": "Notes and warnings are in one list. On a PC with many tools, the important ones are easy to miss.\n\n**Where to look**\n\n- `extension/report.js`\n- `extension/test/extension.test.js`\n\n**Done when**\n\n- [ ] Notes can be folded, and warnings are always open\n- [ ] It works without scripts, because the page does not allow them\n- [ ] The keyboard and a screen reader can use it\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Read the versions from mise.toml",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "nodejs",
+      "python",
+      "windows",
+      "go"
+    ],
+    "body": "`mise` works on Windows and keeps its versions in `mise.toml` or `.mise.toml`. The scanner reads only `.tool-versions`.\n\n**Where to look**\n\n- `internal/doctor/toolversions.go`\n- `internal/doctor/toolversions_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] Node and Python versions are read\n- [ ] Lists and simple tables are supported\n- [ ] Unsupported parts of the file do not cause a wrong finding\n- [ ] Tests cover both file names\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find a wrong processor type",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "windows",
+      "arm64",
+      "go",
+      "diagnostics"
+    ],
+    "body": "On a Windows PC with an ARM processor, Python or Node for x64 also works, but packages with native code can fail. The report does not show the type of the found programs.\n\n**Where to look**\n\n- `internal/doctor/version_windows.go`\n- `internal/doctor/doctor.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] The type of each program is read from its file header\n- [ ] Different types of Python and pip, or Node and the PC, lead to a finding\n- [ ] No program is run\n- [ ] Tests use small files\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Hide findings that a team knows",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "configuration",
+      "cli",
+      "windows",
+      "go"
+    ],
+    "body": "A team that uses the Python launcher on purpose sees the same note in every scan.\n\n**Where to look**\n\n- `cmd/windows-setup-doctor/main.go`\n- `internal/doctor/doctor.go`\n- `README.md`\n\n**Done when**\n\n- [ ] Codes can be left out by an option\n- [ ] The report says how many were hidden\n- [ ] An unknown code gives a clear message\n- [ ] `--fail-on` ignores the hidden ones\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check for Java and JAVA_HOME",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "java",
+      "cli",
+      "windows",
+      "go"
+    ],
+    "body": "A `JAVA_HOME` that points to another version than `java` on PATH is one of the most common problems with Android and Gradle on Windows.\n\n**Where to look**\n\n- `internal/doctor/doctor.go`\n- `internal/doctor/doctor_test.go`\n- `docs/findings.md`\n\n**Done when**\n\n- [ ] Both places are compared\n- [ ] A folder that does not exist is reported\n- [ ] It is checked only in projects that use Java\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show a finding in the status bar of VS Code",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "vscode",
+      "ux",
+      "windows"
+    ],
+    "body": "After a scan, the report can be closed and forgotten. A small sign in the status bar would show that something is still open.\n\n**Where to look**\n\n- `extension/extension.js`\n- `extension/package.json`\n- `extension/test/extension.test.js`\n\n**Done when**\n\n- [ ] It shows the number of warnings\n- [ ] A click opens the report\n- [ ] It can be hidden\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  }
+]

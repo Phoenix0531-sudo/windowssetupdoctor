@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {execFile} = require('node:child_process');
-const {parseReport, reportHtml, plainText, safeText} = require('./report');
+const {parseReport, reportHtml, plainText, redactedText, safeText} = require('./report');
 
 const ENGINE_NAME = 'windowssetupdoctor.exe';
 
@@ -83,12 +83,23 @@ function setup(vscode, context, options = {}) {
 
   let panel;
   let reportPath;
+  let shareText;
   context.subscriptions.push({dispose() { panel?.dispose(); }});
   let activeScan = false;
 
   const showOutput = () => output.show(true);
   const scan = () => scanWorkspace();
   const rescan = () => panel && scanWorkspace(reportPath);
+  async function copyReport() {
+    if (!panel || !shareText) return;
+    try {
+      await vscode.env.clipboard.writeText(shareText);
+    } catch {
+      return vscode.window.showErrorMessage('Could not copy the redacted report to the clipboard.');
+    }
+    return vscode.window.showInformationMessage('Redacted report copied. Review it before sharing.');
+  }
+
   async function scanWorkspace(previousPath) {
     if (platform !== 'win32' || vscode.env.remoteName) {
       return vscode.window.showInformationMessage('Windows Setup Doctor scans local Windows folders only. WSL, SSH, containers, and other remote workspaces are not supported.');
@@ -141,10 +152,12 @@ function setup(vscode, context, options = {}) {
         panel.onDidDispose(() => {
           panel = undefined;
           reportPath = undefined;
+          shareText = undefined;
         });
       }
       panel.webview.html = reportHtml(data.report, data.scope);
       reportPath = data.scope.folder;
+      shareText = redactedText(data.report);
       panel.reveal();
     } catch (err) {
       output.clear();
@@ -164,6 +177,7 @@ function setup(vscode, context, options = {}) {
   context.subscriptions.push(
     vscode.commands.registerCommand('windowsSetupDoctor.scan', scan),
     vscode.commands.registerCommand('windowsSetupDoctor.rescan', rescan),
+    vscode.commands.registerCommand('windowsSetupDoctor.copyReport', copyReport),
     vscode.commands.registerCommand('windowsSetupDoctor.showOutput', showOutput)
   );
   return {scan, showOutput};

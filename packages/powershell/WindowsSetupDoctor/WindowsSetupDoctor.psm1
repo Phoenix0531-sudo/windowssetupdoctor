@@ -65,15 +65,72 @@ function Read-WindowsSetupDoctorReport {
     return ConvertFrom-WsdReport -Json $text
 }
 
+function Resolve-WsdPath([string] $Path, [int] $Depth = 0) {
+    if ($Depth -gt 32) { throw [IO.IOException]::new('Too many links.') }
+    $full = [IO.Path]::GetFullPath($Path)
+    if ($full -notmatch '^[a-zA-Z]:[\\/]' -or
+        [IO.DriveInfo]::new($full.Substring(0, 1)).DriveType -eq [IO.DriveType]::Network) {
+        throw [IO.IOException]::new('Scanner discovery requires a local path.')
+    }
+    # Follow one link at a time, including junctions in parent directories.
+    $actual = [IO.Path]::GetPathRoot($full)
+    foreach ($part in $full.Substring($actual.Length).Split('\', [StringSplitOptions]::RemoveEmptyEntries)) {
+        $next = [IO.Path]::Combine($actual, $part)
+        $attributes = [IO.File]::GetAttributes($next)
+        if ($attributes -band [IO.FileAttributes]::ReparsePoint) {
+            $item = if ($attributes -band [IO.FileAttributes]::Directory) {
+                [IO.DirectoryInfo]::new($next)
+            } else {
+                [IO.FileInfo]::new($next)
+            }
+            $target = $item.ResolveLinkTarget($false)
+            # Other reparse points, such as OneDrive folders, do not redirect the path.
+            $actual = if ($null -eq $target) { $next } else { Resolve-WsdPath $target.FullName ($Depth + 1) }
+        } else {
+            $actual = $next
+        }
+    }
+    return $actual
+}
+
+function Find-WsdScanner([IO.DirectoryInfo] $Workspace) {
+    $current = Get-Item -LiteralPath . -ErrorAction Stop
+    if ($current -isnot [IO.DirectoryInfo]) {
+        throw 'Cannot safely search PATH from this folder. Pass a trusted absolute path with -Executable.'
+    }
+    # Keep a trailing separator so a sibling like "project tools" is still eligible.
+    $roots = foreach ($dir in @($Workspace, $current)) {
+        $dir.FullName.TrimEnd('\') + '\'
+        (Resolve-WsdPath $dir.FullName).TrimEnd('\') + '\'
+    }
+    :entries foreach ($entry in (([string]$env:PATH).Split(';') | Select-Object -First 128)) {
+        if ($entry -notmatch '^[a-zA-Z]:[\\/]') { continue }
+        try {
+            $candidate = [IO.Path]::GetFullPath([IO.Path]::Combine($entry, 'windowssetupdoctor.exe'))
+            foreach ($root in $roots) {
+                if ($candidate.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { continue entries }
+            }
+            $actual = Resolve-WsdPath $candidate
+            foreach ($root in $roots) {
+                if ($actual.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { continue entries }
+            }
+            if ([IO.File]::Exists($actual)) { return $actual }
+        } catch [ArgumentException], [NotSupportedException], [IO.IOException], [UnauthorizedAccessException] {
+            continue
+        }
+    }
+    throw 'The scanner was not found on the local Windows PATH. Install it or pass a trusted absolute path with -Executable.'
+}
+
 function Invoke-WindowsSetupDoctor {
     <#
     .SYNOPSIS
     Runs the installed native Windows Setup Doctor scanner in read-only mode.
     .DESCRIPTION
-    Uses the absolute executable path supplied by the caller. For longer-term
-    setup, install the native Windows tool first. Do not pass an untrusted executable.
+    Finds windowssetupdoctor.exe on the local PATH outside the workspace and current
+    folder. Only use automatic discovery if you trust your PATH directories.
     .PARAMETER Executable
-    Absolute path to a trusted native windowssetupdoctor.exe file.
+    Optional absolute path to a trusted native scanner. Takes precedence over PATH.
     .PARAMETER Workspace
     Workspace directory to inspect. Defaults to the current folder.
     .PARAMETER EditorPython
@@ -85,7 +142,7 @@ function Invoke-WindowsSetupDoctor {
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string] $Executable,
+        [ValidateNotNullOrEmpty()][string] $Executable,
         [string] $Workspace = '.',
         [string] $EditorPython,
         [switch] $Redact,
@@ -94,16 +151,19 @@ function Invoke-WindowsSetupDoctor {
     if (-not $IsWindows) {
         throw 'Native scanning requires Windows. Read-WindowsSetupDoctorReport works on all PowerShell 7.2+ platforms.'
     }
+    $folder = Get-Item -LiteralPath $Workspace -ErrorAction Stop
+    if ($folder -isnot [IO.DirectoryInfo]) {
+        throw 'Workspace must be a directory.'
+    }
+    if (-not $PSBoundParameters.ContainsKey('Executable')) {
+        $Executable = Find-WsdScanner $folder
+    }
     if ($Executable -notmatch '^[a-zA-Z]:[\\/]' -or [IO.Path]::GetExtension($Executable) -ne '.exe') {
         throw 'Pass the absolute path to the trusted native Windows .exe.'
     }
     $file = Get-Item -LiteralPath $Executable -ErrorAction Stop
     if ($file -isnot [IO.FileInfo]) {
         throw 'The supplied scanner is not a file.'
-    }
-    $folder = Get-Item -LiteralPath $Workspace -ErrorAction Stop
-    if ($folder -isnot [IO.DirectoryInfo]) {
-        throw 'Workspace must be a directory.'
     }
     $startInfo = [Diagnostics.ProcessStartInfo]::new()
     $startInfo.FileName = $file.FullName
