@@ -18,10 +18,10 @@ func TestInvalidScanOptions(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"--format", "xml"}, "Invalid --format \"xml\". Choose text or json.\n"},
+		{[]string{"--format", "xml"}, "Invalid --format \"xml\". Choose text, json, or html.\n"},
 		{[]string{"--source=other"}, "Invalid --source \"other\". Choose current-process or vscode-extension-host.\n"},
 		{[]string{"--fail-on", "critical"}, "Invalid --fail-on \"critical\". Choose info, warning, or error.\n"},
-		{[]string{"--format", "a\n\x1b\u202eb"}, "Invalid --format \"a\ufffd\ufffd\ufffdb\". Choose text or json.\n"},
+		{[]string{"--format", "a\n\x1b\u202eb"}, "Invalid --format \"a\ufffd\ufffd\ufffdb\". Choose text, json, or html.\n"},
 		{[]string{"extra"}, "Unexpected argument \"extra\". See --help.\n"},
 	} {
 		var out, stderr bytes.Buffer

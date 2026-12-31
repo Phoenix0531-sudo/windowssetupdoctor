@@ -22,6 +22,12 @@ For example, a virtual environment picked in the editor and a different Python f
 & "C:\Tools\windowssetupdoctor.exe" scan --workspace . --format json --redact
 ```
 
+To attach a report to a support ticket, save a redacted HTML page. It opens offline in a browser and runs no scripts. Review it before sharing.
+
+```powershell
+& "C:\Tools\windowssetupdoctor.exe" scan --workspace . --format html --redact | Out-File -Encoding utf8 report.html
+```
+
 The same ZIP includes `WindowsSetupDoctorApp.exe`. Keep it beside the CLI and double-click it for the [desktop interface](desktop/README.md).
 
 - **Go:** with Go 1.23 or newer, run `go install github.com/uniqueopensource/windowssetupdoctor/cmd/windows-setup-doctor@main` to build the CLI from the main branch. This installs `windows-setup-doctor.exe` in `GOBIN` (by default, the `bin` folder under `GOPATH`). Earlier release tags still use the old module path.
@@ -40,7 +46,7 @@ The [version 1 JSON Schema](schemas/report-v1.schema.json) describes both regula
 
 Look up a report code in the [finding reference](docs/findings.md) for an example and a safe next step.
 
-- Read-only checks, plain text and versioned JSON output.
+- Read-only checks with plain text, HTML, and versioned JSON output.
 - Project requirements and executable locations with diagnostic suggestions, not automatic repair.
 - PowerShell's command aliases and functions cannot generally be determined from another process. An extension-host result is not proof of the interpreter an existing terminal uses.
 - Version information is file evidence where available. Finding an executable on PATH does not show that it can start.
