@@ -183,6 +183,7 @@ func (s scanner) scan(o Options) (Report, error) {
 	}
 	if python.Path != "" {
 		checkPythonPin(realRoot, python, add)
+		checkRequiresPython(realRoot, python, add)
 		checkToolVersions("Python", pythonPins, python, add)
 	}
 	if len(python.Candidates) > 1 {

@@ -23,6 +23,8 @@ Find the code from your report below. Each example describes one possible cause.
 | Code | Meaning | Example | Next step |
 | --- | --- | --- | --- |
 | `PYTHON_LAUNCHER` | The Python launcher is available. | `py.exe` and `python.exe` select different installations. | Confirm which interpreter the project expects and which launcher your command uses. |
+| `PYTHON_REQUIRES_MISMATCH` | Python on PATH does not satisfy the project’s `requires-python` in `pyproject.toml`. | The project requires `>=3.13` but PATH selects 3.12.10. | Select a compatible Python environment and rescan. |
+| `PYTHON_REQUIRES_UNVERIFIED` | The scanner cannot compare the project requirement safely. | A specifier uses a pre-release, or file version evidence is unavailable. | Check the project’s requirement and interpreter selection. |
 | `PYTHON_PIN_MISMATCH` | Python on PATH differs from the version requested by `.python-version`. | The project requests 3.8 but PATH selects 3.12.10. | Select the intended environment and scan again in a fresh terminal. |
 | `PYTHON_PIN_UNVERIFIED` | The scanner cannot compare the project pin with a recognized Python release. | A pin uses `system` or the executable has no usable version information. | Resolve the pin with the project's version manager and check the interpreter selection. |
 | `EDITOR_PYTHON_MISSING` | The selected editor interpreter cannot be found. | The selected virtual environment was moved. | Select an existing, trusted interpreter in the editor and open a fresh terminal. |

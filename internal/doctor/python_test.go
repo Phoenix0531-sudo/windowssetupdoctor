@@ -50,3 +50,90 @@ func TestPythonVersionPin(t *testing.T) {
 		})
 	}
 }
+
+func TestRequiresPython(t *testing.T) {
+	for _, tc := range []struct {
+		name, contents, version, want string
+	}{
+		{"range match", "[project]\nrequires-python = \">=3.12,<3.13\"\n", "3.12.10150.1013", ""},
+		{"deep key", strings.Repeat("a.", 100000) + "b = 1\n", "3.12.10150.1013", "info"},
+		{"deep value", "a = " + strings.Repeat("{b = ", 50000), "3.12.10150.1013", "info"},
+		{"range miss", "[project]\nrequires-python = \">=3.99\"\n", "3.12.10150.1013", "warning"},
+		{"upper exclusive", "[project]\nrequires-python = '<3.12' # comment\n", "3.12.150.1013", "warning"},
+		{"compatible", "[project]\nrequires-python = '~=3.12.1'\n", "3.12.10150.1013", ""},
+		{"compatible miss", "[project]\nrequires-python = '~=3.11.1'\n", "3.12.10150.1013", "warning"},
+		{"wildcard match", "[project]\nrequires-python = '==3.12.*'\n", "3.12.10150.1013", ""},
+		{"wildcard miss", "[project]\nrequires-python = '==3.11.*'\n", "3.12.10150.1013", "warning"},
+		{"unknown specifier", "[project]\nrequires-python = '==3.12rc1'\n", "3.12.10150.1013", "info"},
+		{"unknown metadata", "[project]\nrequires-python = '>=3.12'\n", "", "info"},
+		{"plain equality uses zeros", "[project]\nrequires-python = '==3.12'\n", "3.12.10150.1013", "warning"},
+		{"strict greater", "[project]\nrequires-python = '>3.12'\n", "3.12.10150.1013", ""},
+		{"compatible minor range", "[project]\nrequires-python = '~=3.11'\n", "3.12.10150.1013", ""},
+		{"unsupported alongside mismatch", "[project]\nrequires-python = '>=3.99,!=3.12rc1'\n", "3.12.10150.1013", "info"},
+		{"quoted key", "['project']\n'requires-python' = '>=3.99'\n", "3.12.10150.1013", "warning"},
+		{"dotted key", "project.requires-python = '>=3.99'\n", "3.12.10150.1013", "warning"},
+		{"unknown table", "[tool.poetry]\nrequires-python = '>=3.99'\n", "3.12.10150.1013", ""},
+		{"case-sensitive table", "[Project]\nrequires-python = '>=3.99'\n", "3.12.10150.1013", ""},
+		{"case-sensitive key", "[project]\nRequires-Python = '>=3.99'\n", "3.12.10150.1013", ""},
+		{"wrong type", "[project]\nrequires-python = 42\n", "3.12.10150.1013", "info"},
+		{"comment only", "[project]\n# requires-python = '>=3.99'\n", "3.12.10150.1013", ""},
+		{"other table", "[tool.example]\nrequires-python = '>=3.99'\n", "3.12.10150.1013", ""},
+		{"multiline string", "[project]\ndescription = '''\nrequires-python = '>=3.99'\n'''\nrequires-python = '>=3.12'\n", "3.12.10150.1013", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			makeFile(t, dir, "pyproject.toml", tc.contents)
+			makeFile(t, dir, "python.exe", "fixture")
+			s := mockWindows()
+			s.ver = func(string) (string, string) { return tc.version, "windows-file-version" }
+			r, err := s.scan(Options{Workspace: dir, Path: dir})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.want == "" {
+				if len(r.Findings) != 0 {
+					t.Fatalf("unexpected findings: %+v", r.Findings)
+				}
+				return
+			}
+			if len(r.Findings) != 1 || r.Findings[0].Severity != tc.want {
+				t.Fatalf("expected one %s, got %+v", tc.want, r.Findings)
+			}
+			code := "PYTHON_REQUIRES_UNVERIFIED"
+			if tc.want == "warning" {
+				code = "PYTHON_REQUIRES_MISMATCH"
+			}
+			if r.Findings[0].Code != code {
+				t.Errorf("expected %s, got %+v", code, r.Findings[0])
+			}
+			if r.Redacted().Findings[0].Detail != "[redacted]" {
+				t.Error("version detail was not redacted")
+			}
+		})
+	}
+}
+
+func TestTooDeep(t *testing.T) {
+	for _, tc := range []struct {
+		name, data string
+		want       bool
+	}{
+		{"ordinary project", "[project]\nrequires-python = \">=3.12,<3.13\"\n", false},
+		{"exact byte limit", strings.Repeat("a", 256<<10), false},
+		{"over byte limit", strings.Repeat("a", (256<<10)+1), true},
+		{"exact dot limit", strings.Repeat(".", 100), false},
+		{"over dot limit", strings.Repeat(".", 101), true},
+		{"dots reset on newline", strings.Repeat(".", 100) + "\n" + strings.Repeat(".", 100), false},
+		{"exact bracket limit", strings.Repeat("[", 100) + strings.Repeat("]", 100), false},
+		{"over bracket limit", strings.Repeat("[", 101), true},
+		{"brackets across lines", strings.Repeat("{", 100) + "\n[", true},
+		{"closed brackets release budget", strings.Repeat("{", 100) + strings.Repeat("}", 100) + strings.Repeat("[", 100), false},
+		{"unmatched closers cannot offset depth", strings.Repeat("}", 100) + strings.Repeat("{", 101), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tooDeep([]byte(tc.data)); got != tc.want {
+				t.Fatalf("tooDeep = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
