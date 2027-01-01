@@ -36,7 +36,7 @@ func run(args []string, stdout, stderr io.Writer, env func(string) string) int {
 	flags.SetOutput(stderr)
 	flags.Usage = func() { usage(stderr); flags.PrintDefaults() }
 	root := flags.String("workspace", ".", "existing workspace directory")
-	format := flags.String("format", "text", "report format: text or json")
+	format := flags.String("format", "text", "report format: text, json, or html")
 	editor := flags.String("editor-python", "", "absolute path reported by the editor")
 	source := flags.String("source", "current-process", "PATH source label (current-process or vscode-extension-host)")
 	redact := flags.Bool("redact", false, "omit raw paths and project configuration in the report")
@@ -49,8 +49,8 @@ func run(args []string, stdout, stderr io.Writer, env func(string) string) int {
 	}
 	threshold := doctor.Severity(*fail)
 	switch {
-	case *format != "text" && *format != "json":
-		fmt.Fprintf(stderr, "Invalid --format %q. Choose text or json.\n", safe(*format))
+	case *format != "text" && *format != "json" && *format != "html":
+		fmt.Fprintf(stderr, "Invalid --format %q. Choose text, json, or html.\n", safe(*format))
 		return 2
 	case *source != "current-process" && *source != "vscode-extension-host":
 		fmt.Fprintf(stderr, "Invalid --source %q. Choose current-process or vscode-extension-host.\n", safe(*source))
@@ -71,14 +71,20 @@ func run(args []string, stdout, stderr io.Writer, env func(string) string) int {
 	if *redact {
 		r = r.Redacted()
 	}
-	if *format == "json" {
+	switch *format {
+	case "json":
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
 		if err := enc.Encode(r); err != nil {
 			fmt.Fprintln(stderr, "Could not encode diagnostic output.")
 			return 2
 		}
-	} else {
+	case "html":
+		if err := htmlReport.Execute(stdout, r); err != nil {
+			fmt.Fprintln(stderr, "Could not write HTML report.")
+			return 2
+		}
+	default:
 		writeText(stdout, r)
 	}
 	return findingsExitCode(r.Findings, threshold)
@@ -98,10 +104,29 @@ func findingsExitCode(findings []doctor.Finding, threshold int) int {
 
 func usage(w io.Writer) {
 	fmt.Fprintln(w, "Windows Setup Doctor: read-only Python and Node setup diagnostics")
-	fmt.Fprintln(w, "Usage: windowssetupdoctor scan [--workspace PATH] [--format text|json] [--redact]")
+	fmt.Fprintln(w, "Usage: windowssetupdoctor scan [--workspace PATH] [--format text|json|html] [--redact]")
 	fmt.Fprintln(w, "                               [--fail-on info|warning|error]")
 	fmt.Fprintln(w, "       windowssetupdoctor --version")
 	fmt.Fprintln(w, "Exit status: 0 report produced, 1 finding meets --fail-on, 2 usage or scan error.")
+}
+
+type requirement struct{ Label, Value string }
+
+func nodeRequirements(node doctor.ProjectNode) []requirement {
+	var present []requirement
+	for _, req := range []requirement{
+		{"package.json packageManager", node.PackageManager},
+		{"package.json engines.node", node.Engines},
+		{"package.json engines.npm", node.NPMEngines},
+		{"package.json volta.node", node.VoltaNode},
+		{".nvmrc", node.NVMRC},
+		{".node-version", node.NodeVersion},
+	} {
+		if req.Value != "" {
+			present = append(present, req)
+		}
+	}
+	return present
 }
 
 func writeText(w io.Writer, r doctor.Report) {
@@ -116,19 +141,10 @@ func writeText(w io.Writer, r doctor.Report) {
 		}
 		fmt.Fprintf(w, "%-14s %s\n", safe(t.Name)+":", safe(p))
 	}
-	if r.Node != (doctor.ProjectNode{}) {
+	if reqs := nodeRequirements(r.Node); len(reqs) != 0 {
 		fmt.Fprintln(w, "\nProject Node requirements:")
-		for _, req := range []struct{ label, value string }{
-			{"package.json packageManager", r.Node.PackageManager},
-			{"package.json engines.node", r.Node.Engines},
-			{"package.json engines.npm", r.Node.NPMEngines},
-			{"package.json volta.node", r.Node.VoltaNode},
-			{".nvmrc", r.Node.NVMRC},
-			{".node-version", r.Node.NodeVersion},
-		} {
-			if req.value != "" {
-				fmt.Fprintf(w, "%s: %s\n", req.label, safe(req.value))
-			}
+		for _, req := range reqs {
+			fmt.Fprintf(w, "%s: %s\n", req.Label, safe(req.Value))
 		}
 	}
 	if len(r.Findings) == 0 {
