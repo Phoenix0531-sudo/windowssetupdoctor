@@ -29,7 +29,7 @@ func readRegistryPath(root syscall.Handle, subkey string) string {
 	name, _ := syscall.UTF16PtrFromString("Path")
 	// RegGetValueW expands REG_EXPAND_SZ by default. Bound the buffer to
 	// the Windows environment variable limit, including the terminator.
-	const stringTypes = 0x02 | 0x04 // RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ
+	const stringTypes = 0x02 // RRF_RT_REG_SZ
 	buf := make([]uint16, 32768)
 	size := uint32(len(buf) * 2)
 	status, _, _ := getRegistryValue.Call(uintptr(root), uintptr(unsafe.Pointer(key)),

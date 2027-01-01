@@ -22,6 +22,12 @@ For example, a virtual environment picked in the editor and a different Python f
 & "C:\Tools\windowssetupdoctor.exe" scan --workspace . --format json --redact
 ```
 
+To attach a report to a support ticket, save a redacted HTML page. It opens offline in a browser and runs no scripts. Review it before sharing.
+
+```powershell
+& "C:\Tools\windowssetupdoctor.exe" scan --workspace . --format html --redact | Out-File -Encoding utf8 report.html
+```
+
 The same ZIP includes `WindowsSetupDoctorApp.exe`. Keep it beside the CLI and double-click it for the [desktop interface](desktop/README.md).
 
 - **Go:** with Go 1.23 or newer, run `go install github.com/uniqueopensource/windowssetupdoctor/cmd/windows-setup-doctor@main` to build the CLI from the main branch. This installs `windows-setup-doctor.exe` in `GOBIN` (by default, the `bin` folder under `GOPATH`). Earlier release tags still use the old module path.
@@ -40,7 +46,7 @@ The [version 1 JSON Schema](schemas/report-v1.schema.json) describes both regula
 
 Look up a report code in the [finding reference](docs/findings.md) for an example and a safe next step.
 
-- Read-only checks, plain text and versioned JSON output.
+- Read-only checks with plain text, HTML, and versioned JSON output.
 - Project requirements and executable locations with diagnostic suggestions, not automatic repair.
 - PowerShell's command aliases and functions cannot generally be determined from another process. An extension-host result is not proof of the interpreter an existing terminal uses.
 - On Windows, the scanner reads the system and user PATH values from the registry and compares them with the process PATH. If a saved folder is missing from the process PATH, the report suggests opening a new terminal. Registry access is read-only.
@@ -77,12 +83,13 @@ On a Windows runner, after checking out the project, use the [GitHub Marketplace
 The optional `report` output is a path to a JSON file on the runner, not a public link.
 
 <!-- CONTRIBUTORS:START -->
-<h2>Contributors <a href="https://github.com/uniqueopensource/windowssetupdoctor/graphs/contributors"><img src=".github/contributors/count.svg" alt="7" height="20" align="top"/></a></h2>
+<h2>Contributors <a href="https://github.com/uniqueopensource/windowssetupdoctor/graphs/contributors"><img src=".github/contributors/count.svg" alt="8" height="20" align="top"/></a></h2>
 <p>
   <a href="https://github.com/KPhanindraReddy" title="KPhanindraReddy"><img src=".github/contributors/kphanindrareddy.svg" width="40" height="40" alt="KPhanindraReddy"/></a>
   <a href="https://github.com/jamalstingray" title="jamalstingray"><img src=".github/contributors/jamalstingray.svg" width="40" height="40" alt="jamalstingray"/></a>
   <a href="https://github.com/9jaDevo" title="9jaDevo"><img src=".github/contributors/9jadevo.svg" width="40" height="40" alt="9jaDevo"/></a>
   <a href="https://github.com/claude" title="claude"><img src=".github/contributors/claude.svg" width="40" height="40" alt="claude"/></a>
+  <a href="https://github.com/4onv" title="4onv"><img src=".github/contributors/4onv.svg" width="40" height="40" alt="4onv"/></a>
   <a href="https://github.com/SuNeK9" title="SuNeK9"><img src=".github/contributors/sunek9.svg" width="40" height="40" alt="SuNeK9"/></a>
   <a href="https://github.com/durgeshmatam" title="durgeshmatam"><img src=".github/contributors/durgeshmatam.svg" width="40" height="40" alt="durgeshmatam"/></a>
   <a href="https://github.com/Phoenix0531-sudo" title="Phoenix0531-sudo"><img src=".github/contributors/phoenix0531-sudo.svg" width="40" height="40" alt="Phoenix0531-sudo"/></a>

@@ -8,6 +8,25 @@ import (
 	"strings"
 )
 
+// PATH orders the folders. Within one folder, consider only the supported
+// Python filenames, in PATHEXT order. Never use an arbitrary suffix as a path.
+func pythonVariants(pathExt string) []string {
+	if pathExt == "" {
+		pathExt = ".EXE;.BAT;.CMD"
+	}
+	var names []string
+	for _, part := range strings.Split(pathExt, ";") {
+		ext := strings.ToLower(strings.TrimSpace(part))
+		switch ext {
+		case ".exe", ".bat", ".cmd":
+			if !slices.Contains(names, "python"+ext) {
+				names = append(names, "python"+ext)
+			}
+		}
+	}
+	return names
+}
+
 // CPython's PCbuild/python.props encodes the third Windows file-version
 // component as 1000*micro + 10*releaseLevel + serial. A final release ends
 // in 150. The fourth component is the Python API version, not a patch number.

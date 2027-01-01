@@ -25,6 +25,7 @@ type Options struct {
 	Workspace    string
 	EditorPython string
 	Path         string
+	PathExt      string
 	VirtualEnv   string
 	CondaPrefix  string
 	Source       string
@@ -147,12 +148,17 @@ func (s scanner) scan(o Options) (Report, error) {
 		{"python", "python3"}, {"pip", "pip3"}, {"node"}, {"npm"},
 	}
 	if win {
-		opts = [4][]string{{"python.exe"}, {"pip.exe", "pip.cmd"}, {"node.exe"}, {"npm.exe", "npm.cmd", "npm.ps1"}}
+		opts = [4][]string{pythonVariants(o.PathExt), {"pip.exe", "pip.cmd"}, {"node.exe"}, {"npm.exe", "npm.cmd", "npm.ps1"}}
 	}
 
 	for i, name := range []string{"python", "pip", "node", "npm"} {
 		tool := s.lookup(name, opts[i], dirs, win)
-		if tool.Path != "" && !isStoreAlias(tool.Path, win) && (name == "python" || name == "node") {
+		if win && name == "python" && tool.Path != "" && filepath.Ext(tool.Path) != ".exe" {
+			tool.Evidence = "shim"
+			add("PYTHON_SHIM", "info", "PATH selects a Python command shim",
+				tool.Path+" was not executed, so its target interpreter is unknown.",
+				"Check which Python your version manager selects for this folder.")
+		} else if tool.Path != "" && !isStoreAlias(tool.Path, win) && (name == "python" || name == "node") {
 			tool.Version, tool.Evidence = s.ver(tool.Path)
 		}
 		r.Tools = append(r.Tools, tool)
