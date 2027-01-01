@@ -62,7 +62,7 @@ func run(args []string, stdout, stderr io.Writer, env func(string) string) int {
 		fmt.Fprintf(stderr, "Unexpected argument %q. See --help.\n", safe(flags.Arg(0)))
 		return 2
 	}
-	r, err := doctor.Scan(doctor.Options{Workspace: *root, EditorPython: *editor, Path: env("PATH"),
+	r, err := doctor.Scan(doctor.Options{Workspace: *root, EditorPython: *editor, Path: env("PATH"), PathExt: env("PATHEXT"),
 		VirtualEnv: env("VIRTUAL_ENV"), CondaPrefix: env("CONDA_PREFIX"), Source: *source})
 	if err != nil {
 		fmt.Fprintln(stderr, err)
