@@ -80,7 +80,7 @@ var (
 	coUninitialize   = ole.NewProc("CoUninitialize")
 	coFree           = ole.NewProc("CoTaskMemFree")
 	browseFolder     = shell.NewProc("SHBrowseForFolderW")
-	pathFromPIDL     = shell.NewProc("SHGetPathFromIDListW")
+	pathFromPIDL     = shell.NewProc("SHGetPathFromIDListEx")
 )
 
 type point struct{ x, y int32 }
@@ -356,7 +356,7 @@ func windowProc(hwnd, message, wparam, lparam uintptr) uintptr {
 }
 
 func choose() {
-	var display, path [260]uint16
+	var display [260]uint16 // BROWSEINFO requires MAX_PATH for the display name only.
 	title := wide("Choose a local project folder")
 	info := browseInfo{owner: app.main, display: ptr(&display[0]), title: ptr(title),
 		flags: bifReturnOnlyDir | bifNewDialog | bifNonewFolder}
@@ -367,11 +367,7 @@ func choose() {
 		return
 	}
 	defer coFree.Call(pidl)
-	if ok, _, _ := pathFromPIDL.Call(pidl, ptr(&path[0])); ok == 0 {
-		update(app.status, "Choose a folder on a local drive.")
-		return
-	}
-	local, err := localFolder(syscall.UTF16ToString(path[:]))
+	local, err := folderFromPIDL(pidl)
 	if err != nil {
 		update(app.status, err.Error())
 		return
@@ -382,6 +378,15 @@ func choose() {
 	update(app.output, "Select Scan setup to diagnose this folder.")
 	enableWindow.Call(app.scan, 1)
 	setFocus.Call(app.scan)
+}
+
+func folderFromPIDL(pidl uintptr) (string, error) {
+	// The shell accepts the full buffer length in UTF-16 code units, including the terminator.
+	var path [32768]uint16
+	if ok, _, _ := pathFromPIDL.Call(pidl, uintptr(unsafe.Pointer(&path[0])), uintptr(len(path)), 0); ok == 0 {
+		return "", errors.New("Choose a folder on a local drive.")
+	}
+	return localFolder(syscall.UTF16ToString(path[:]))
 }
 
 func localFolder(path string) (string, error) {
